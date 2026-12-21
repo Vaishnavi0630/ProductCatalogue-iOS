@@ -11,7 +11,7 @@ import Foundation
 
 protocol NetworkServiceProtocol: Sendable {
 
-    func request<T: Decodable & Sendable>(
+    func request<T: Decodable>(
         _ endpoint: APIEndpoint,
         responseType: T.Type
     ) async throws -> T

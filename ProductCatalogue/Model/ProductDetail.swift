@@ -23,4 +23,5 @@ struct ProductDetail: Equatable, Sendable {
     let warrantyInformation: String?
     let shippingInformation: String?
     let availabilityStatus: String?
+    let reviews: [ProductReview]
 }
