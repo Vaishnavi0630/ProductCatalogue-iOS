@@ -1,0 +1,36 @@
+
+# Directories to exclude from linting
+excluded:
+  - DerivedData
+  - build
+  - .build
+  - Pods
+  - Carthage
+
+# Additional rules enabled beyond SwiftLint defaults
+opt_in_rules:
+  - empty_count
+  - sorted_imports
+  - vertical_whitespace_closing_braces
+
+# Rules that we want to customize
+line_length:
+  warning: 120
+  error: 180
+  ignores_comments: true
+  ignores_urls: true
+
+file_length:
+  warning: 500
+  error: 1000
+
+type_body_length:
+  warning: 300
+  error: 500
+
+function_body_length:
+  warning: 50
+  error: 100
+
+# Keep warnings visible without making every warning a build failure
+strict: false
