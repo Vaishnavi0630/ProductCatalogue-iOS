@@ -1,0 +1,31 @@
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode build products
+build/
+DerivedData/
+
+# Xcode user-specific settings
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.moved-aside
+
+# Swift Package Manager generated files
+.build/
+
+# CocoaPods generated dependencies
+Pods/
+
+# Carthage generated files
+Carthage/Build/
+
+# Temporary files
+*.tmp
+*.swp
+
+# Logs
+*.log
