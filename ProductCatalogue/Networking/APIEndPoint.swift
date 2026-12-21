@@ -1,0 +1,34 @@
+//
+//  APIEndPoint.swift
+//  ProductCatalogue
+//
+//  Created by vaishnavi sasane on 21/12/26.
+//
+
+// MARK: API endpoint and request construction
+
+import Foundation
+
+enum APIEndpoint: Sendable {
+    case products(limit: Int, skip: Int)
+    case product(id: Int)
+    func makeURLRequest() -> URLRequest? {
+        var components = URLComponents(string: "https://dummyjson.com")
+        switch self {
+        case .products(let limit, let skip):
+            components?.path = "/products"
+            components?.queryItems = [
+                URLQueryItem(name: "limit", value: String(limit)),
+                URLQueryItem(name: "skip", value: String(skip))
+            ]
+        case .product(let id):
+            components?.path = "/products/\(id)"
+        }
+        guard let url = components?.url else {
+            return nil
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        return request
+    }
+}
