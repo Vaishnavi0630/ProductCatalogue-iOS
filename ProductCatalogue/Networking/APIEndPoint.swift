@@ -19,10 +19,14 @@ enum APIEndpoint: Sendable {
             components?.path = "/products"
             components?.queryItems = [
                 URLQueryItem(name: "limit", value: String(limit)),
-                URLQueryItem(name: "skip", value: String(skip))
+                URLQueryItem(name: "skip", value: String(skip)),
+                URLQueryItem(name: "delay", value: "2000")
             ]
         case .product(let id):
             components?.path = "/products/\(id)"
+            components?.queryItems = [
+                URLQueryItem(name: "delay", value: "2000")
+            ]
         }
         guard let url = components?.url else {
             return nil
