@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct ProductCatalogueApp: App {
+    private let appContainer = AppContainer()
+
     var body: some Scene {
         WindowGroup {
             ContentView()
