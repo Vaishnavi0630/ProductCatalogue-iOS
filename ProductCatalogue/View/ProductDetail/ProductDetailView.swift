@@ -176,7 +176,8 @@ struct ProductDetailView: View {
             Text("Customer Reviews")
                 .font(.headline)
 
-            ForEach(Array(reviews.enumerated()), id: \.offset) { _, review in
+            ForEach(Array(reviews.enumerated()), id: \.offset) { item in
+                let review = item.element
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         Text(review.reviewerName)

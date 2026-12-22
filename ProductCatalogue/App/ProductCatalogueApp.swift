@@ -13,7 +13,7 @@ struct ProductCatalogueApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ProductListView(repository: appContainer.productRepository)
         }
     }
 }

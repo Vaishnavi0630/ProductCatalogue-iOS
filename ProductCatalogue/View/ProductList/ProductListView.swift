@@ -12,15 +12,16 @@ struct ProductListView: View {
     // MARK: - Dependencies
 
     @State private var viewModel: ProductListViewModel
-
+    private let repository: any ProductRepositoryProtocol
     // MARK: - Initialization
 
     init(repository: any ProductRepositoryProtocol) {
+        self.repository = repository
+
         _viewModel = State(
             initialValue: ProductListViewModel(repository: repository)
         )
     }
-
     // MARK: - View
 
     var body: some View {
@@ -37,6 +38,12 @@ struct ProductListView: View {
             .navigationTitle("Products")
             .task {
                 await viewModel.loadProducts()
+            }
+            .navigationDestination(for: Int.self) { productID in
+                ProductDetailView(
+                    productID: productID,
+                    repository: repository
+                )
             }
         }
     }
@@ -61,16 +68,18 @@ struct ProductListView: View {
     private var productList: some View {
         List {
             ForEach(viewModel.products) { product in
-                ProductRowView(product: product)
-                    .onAppear {
-                        guard product.id == viewModel.products.last?.id else {
-                            return
-                        }
-
-                        Task {
-                            await viewModel.loadMoreProducts()
-                        }
+                NavigationLink(value: product.id) {
+                    ProductRowView(product: product)
+                }
+                .onAppear {
+                    guard product.id == viewModel.products.last?.id else {
+                        return
                     }
+
+                    Task {
+                        await viewModel.loadMoreProducts()
+                    }
+                }
             }
 
             if viewModel.isLoadingMore {
