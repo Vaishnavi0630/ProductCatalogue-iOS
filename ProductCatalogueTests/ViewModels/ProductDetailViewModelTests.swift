@@ -4,9 +4,8 @@
 //
 //  Created by vaishnavi sasane on 22/12/26.
 //
-
-import XCTest
 @testable import ProductCatalogue
+import XCTest
 
 @MainActor
 final class ProductDetailViewModelTests: XCTestCase {
@@ -56,7 +55,6 @@ final class ProductDetailViewModelTests: XCTestCase {
         XCTAssertFalse(sut.isLoading)
         XCTAssertEqual(mockRepository.fetchProductCallCount, 1)
     }
-    
     func testLoadProductFailure() async {
         // Arrange
         mockRepository = MockProductRepository(

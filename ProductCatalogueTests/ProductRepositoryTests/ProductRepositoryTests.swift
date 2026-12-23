@@ -8,11 +8,12 @@
 @testable import ProductCatalogue
 import XCTest
 
+@MainActor
 final class ProductRepositoryTests: XCTestCase {
 
     func testFetchProductsSuccessfully() async throws {
         // Arrange
-        let json = """
+        let invalidJSONString = """
         {
             "products": [
                 {
@@ -27,7 +28,8 @@ final class ProductRepositoryTests: XCTestCase {
             "skip": 0,
             "limit": 20
         }
-        """.data(using: .utf8)!
+        """
+        let json = Data(invalidJSONString.utf8)
         let mockNetworkService = MockNetworkService()
         mockNetworkService.result = .success(json)
         let repository = ProductRepository(
@@ -43,7 +45,6 @@ final class ProductRepositoryTests: XCTestCase {
         XCTAssertEqual(response.products.first?.title, "Test Product")
         XCTAssertEqual(response.total, 1)
     }
-    
     func testFetchProductSuccessfully() async throws {
         // Arrange
         let json = """
@@ -66,10 +67,11 @@ final class ProductRepositoryTests: XCTestCase {
             "availabilityStatus": "In Stock",
             "reviews": []
         }
-        """.data(using: .utf8)!
+        """
+        let invalidJSON = Data(json.utf8)
 
         let mockNetworkService = MockNetworkService()
-        mockNetworkService.result = .success(json)
+        mockNetworkService.result = .success(invalidJSON)
 
         let repository = ProductRepository(
             networkService: mockNetworkService
@@ -84,5 +86,38 @@ final class ProductRepositoryTests: XCTestCase {
         XCTAssertEqual(product.description, "Test description")
         XCTAssertEqual(product.price, 100)
         XCTAssertEqual(product.brand, "Test Brand")
+    }
+    func testFetchProductsWithInvalidJSON() async {
+        // Arrange
+        let invalidJSONString = """
+        {
+            "products": [
+                {
+                    "id": 1,
+                    "title": "Test Product"
+                }
+            ]
+        }
+        """
+
+        let invalidJSON = Data(invalidJSONString.utf8)
+
+        let mockNetworkService = MockNetworkService()
+        mockNetworkService.result = .success(invalidJSON)
+
+        let repository = ProductRepository(
+            networkService: mockNetworkService
+        )
+
+        // Act & Assert
+        do {
+            _ = try await repository.fetchProducts(
+                limit: 20,
+                skip: 0
+            )
+            XCTFail("Expected decoding error, but request succeeded.")
+        } catch {
+            XCTAssertTrue(error is DecodingError)
+        }
     }
 }

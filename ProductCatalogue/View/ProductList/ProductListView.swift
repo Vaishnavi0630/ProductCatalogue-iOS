@@ -56,7 +56,7 @@ struct ProductListView: View {
                 viewModel.initialErrorMessage
                     ?? "Something went wrong."
             )
-
+            .multilineTextAlignment(.center)
             Button("Retry") {
                 Task {
                     await viewModel.retryInitialLoading()

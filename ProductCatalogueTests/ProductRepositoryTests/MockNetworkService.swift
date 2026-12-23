@@ -8,6 +8,7 @@
 import Foundation
 @testable import ProductCatalogue
 
+@MainActor
 final class MockNetworkService: NetworkServiceProtocol {
 
     var result: Result<Data, NetworkError>!

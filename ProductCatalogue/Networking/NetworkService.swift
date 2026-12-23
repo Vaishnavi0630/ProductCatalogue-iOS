@@ -14,7 +14,7 @@ final class NetworkService: NetworkServiceProtocol {
         self.session = session
     }
 
-    func request<T: Decodable & Sendable>(
+    func request<T: Decodable>(
         _ endpoint: APIEndpoint,
         responseType: T.Type
     ) async throws -> T {

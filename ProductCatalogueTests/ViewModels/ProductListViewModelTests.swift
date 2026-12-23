@@ -5,12 +5,8 @@
 //  Created by vaishnavi sasane on 22/12/26.
 //
 
-
-import XCTest
 @testable import ProductCatalogue
-
 import XCTest
-@testable import ProductCatalogue
 
 @MainActor
 final class ProductListViewModelTests: XCTestCase {

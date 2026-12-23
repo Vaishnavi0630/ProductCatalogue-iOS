@@ -28,7 +28,8 @@ final class MockProductRepository: ProductRepositoryProtocol {
     private(set) var fetchProductCallCount = 0
 
     init(productsResults: [
-        Result<ProductListResponse, MockRepositoryError>], productDetailResult: Result<ProductDetail, MockRepositoryError
+        Result<ProductListResponse, MockRepositoryError>],
+         productDetailResult: Result<ProductDetail, MockRepositoryError
         >
     ) {
         self.productsResults = productsResults
@@ -56,5 +57,3 @@ final class MockProductRepository: ProductRepositoryProtocol {
         return try productDetailResult.get()
     }
 }
-
-
