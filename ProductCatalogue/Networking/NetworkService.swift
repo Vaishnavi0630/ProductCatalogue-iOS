@@ -8,6 +8,7 @@
 // MARK: Actual API execution using URLSession, async/await and JSON decoding
 import Foundation
 
+@MainActor
 final class NetworkService: NetworkServiceProtocol {
     private let session: URLSession
     init(session: URLSession = .shared) {
