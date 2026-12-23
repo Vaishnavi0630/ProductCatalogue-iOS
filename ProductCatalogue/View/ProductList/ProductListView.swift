@@ -11,40 +11,24 @@ struct ProductListView: View {
 
     // MARK: - Dependencies
 
-    @State private var viewModel: ProductListViewModel
-    private let repository: any ProductRepositoryProtocol
-    // MARK: - Initialization
+    let viewModel: ProductListViewModel
+    let onSelectProduct: (Int) -> Void
 
-    init(repository: any ProductRepositoryProtocol) {
-        self.repository = repository
-
-        _viewModel = State(
-            initialValue: ProductListViewModel(repository: repository)
-        )
-    }
     // MARK: - View
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if viewModel.isLoading && viewModel.products.isEmpty {
-                    ProgressView("Loading products...")
-                } else if viewModel.products.isEmpty {
-                    errorView
-                } else {
-                    productList
-                }
+        Group {
+            if viewModel.isLoading && viewModel.products.isEmpty {
+                ProgressView("Loading products...")
+            } else if viewModel.products.isEmpty {
+                errorView
+            } else {
+                productList
             }
-            .navigationTitle("Products")
-            .task {
-                await viewModel.loadProducts()
-            }
-            .navigationDestination(for: Int.self) { productID in
-                ProductDetailView(
-                    productID: productID,
-                    repository: repository
-                )
-            }
+        }
+        .navigationTitle("Products")
+        .task {
+            await viewModel.loadProducts()
         }
     }
 
@@ -56,21 +40,26 @@ struct ProductListView: View {
                 viewModel.initialErrorMessage
                     ?? "Something went wrong."
             )
-            .multilineTextAlignment(.center)
+
             Button("Retry") {
                 Task {
                     await viewModel.retryInitialLoading()
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var productList: some View {
         List {
             ForEach(viewModel.products) { product in
-                NavigationLink(value: product.id) {
+
+                Button {
+                    onSelectProduct(product.id)
+                } label: {
                     ProductRowView(product: product)
                 }
+                .buttonStyle(.plain)
                 .onAppear {
                     guard product.id == viewModel.products.last?.id else {
                         return
