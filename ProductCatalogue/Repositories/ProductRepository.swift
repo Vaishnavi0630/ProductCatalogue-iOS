@@ -7,6 +7,10 @@
 
 import Foundation
 
+enum ProductMappingError: Error, Equatable {
+    case invalidDate(String)
+}
+
 final class ProductRepository: ProductRepositoryProtocol, Sendable {
 
     private let networkService: any NetworkServiceProtocol
@@ -42,7 +46,7 @@ final class ProductRepository: ProductRepositoryProtocol, Sendable {
             responseType: ProductDetailDTO.self
         )
 
-        return response.toDomain()
+        return try response.toDomain()
     }
 }
 
@@ -93,7 +97,7 @@ private struct ProductDetailDTO: Decodable, Sendable {
     let availabilityStatus: String?
     let reviews: [ProductReviewDTO]
 
-    func toDomain() -> ProductDetail {
+    func toDomain() throws -> ProductDetail {
         ProductDetail(
             id: id,
             title: title,
@@ -109,7 +113,7 @@ private struct ProductDetailDTO: Decodable, Sendable {
             warrantyInformation: warrantyInformation,
             shippingInformation: shippingInformation,
             availabilityStatus: availabilityStatus,
-            reviews: reviews.map { $0.toDomain() }
+            reviews: try reviews.map { try $0.toDomain() }
         )
     }
 }
@@ -118,15 +122,32 @@ private struct ProductReviewDTO: Decodable, Sendable {
 
     let rating: Int
     let comment: String
-    let date: Date
+    let date: String
     let reviewerName: String
     let reviewerEmail: String
 
-    func toDomain() -> ProductReview {
-        ProductReview(
+    func toDomain() throws -> ProductReview {
+
+        let fractionalFormatter = ISO8601DateFormatter()
+        fractionalFormatter.formatOptions = [
+            .withInternetDateTime,
+            .withFractionalSeconds
+        ]
+
+        let standardFormatter = ISO8601DateFormatter()
+        standardFormatter.formatOptions = [
+            .withInternetDateTime
+        ]
+
+        guard let reviewDate = fractionalFormatter.date(from: date)
+            ?? standardFormatter.date(from: date) else {
+            throw ProductMappingError.invalidDate(date)
+        }
+
+        return ProductReview(
             rating: rating,
             comment: comment,
-            date: date,
+            date: reviewDate,
             reviewerName: reviewerName,
             reviewerEmail: reviewerEmail
         )

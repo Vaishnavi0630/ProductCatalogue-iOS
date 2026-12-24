@@ -53,7 +53,6 @@ struct ProductListView: View {
     private var productList: some View {
         List {
             ForEach(viewModel.products) { product in
-
                 Button {
                     onSelectProduct(product.id)
                 } label: {

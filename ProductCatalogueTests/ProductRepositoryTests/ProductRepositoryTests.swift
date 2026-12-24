@@ -45,6 +45,90 @@ final class ProductRepositoryTests: XCTestCase {
         XCTAssertEqual(response.products.first?.title, "Test Product")
         XCTAssertEqual(response.total, 1)
     }
+    private func makeProductDetailJSON(reviewDate: String) -> Data {
+        let json = """
+        {
+            "id": 1,
+            "title": "Test Product",
+            "description": "Test description",
+            "price": 100,
+            "discountPercentage": 10,
+            "rating": 4.5,
+            "stock": 20,
+            "category": "beauty",
+            "brand": "Test Brand",
+            "thumbnail": "https://example.com/image.jpg",
+            "images": [],
+            "warrantyInformation": "1 year warranty",
+            "shippingInformation": "Ships in 2 days",
+            "availabilityStatus": "In Stock",
+            "reviews": [
+                {
+                    "rating": 5,
+                    "comment": "Excellent product",
+                    "date": "\(reviewDate)",
+                    "reviewerName": "John",
+                    "reviewerEmail": "john@example.com"
+                }
+            ]
+        }
+        """
+        return Data(json.utf8)
+    }
+// MARK: Test 1: Fractional seconds
+    func testFetchProductWithFractionalDate() async throws {
+
+        let dateString = "2026-12-24T10:30:45.123Z"
+
+        let mockNetworkService = MockNetworkService()
+        mockNetworkService.result = .success(
+            makeProductDetailJSON(reviewDate: dateString)
+        )
+
+        let repository = ProductRepository(
+            networkService: mockNetworkService
+        )
+
+        let product = try await repository.fetchProduct(id: 1)
+
+        XCTAssertEqual(product.reviews.count, 1)
+        XCTAssertEqual(product.reviews.first?.rating, 5)
+
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [
+            .withInternetDateTime,
+            .withFractionalSeconds
+        ]
+
+        XCTAssertEqual(
+            product.reviews.first?.date,
+            formatter.date(from: dateString)
+        )
+    }
+ // MARK: Test 2: Standard ISO 8601 date
+    func testFetchProductWithStandardDate() async throws {
+
+        let dateString = "2026-12-24T10:30:45Z"
+
+        let mockNetworkService = MockNetworkService()
+        mockNetworkService.result = .success(
+            makeProductDetailJSON(reviewDate: dateString)
+        )
+
+        let repository = ProductRepository(
+            networkService: mockNetworkService
+        )
+
+        let product = try await repository.fetchProduct(id: 1)
+
+        let formatter = ISO8601DateFormatter()
+
+        XCTAssertEqual(
+            product.reviews.first?.date,
+            formatter.date(from: dateString)
+        )
+    }
+
     func testFetchProductSuccessfully() async throws {
         // Arrange
         let json = """
